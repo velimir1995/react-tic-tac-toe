@@ -3,6 +3,7 @@ import { useState } from "react"
 import Player from "./components/Player"
 import GameBoard from "./components/GameBoard"
 import Log from "./components/Log"
+import GameOver from "./components/GameOver"
 import { WINNING_COMBINATIONS } from "./winning-combinations.js"
 
 const initialGameBoard = [
@@ -24,7 +25,7 @@ function App() {
 
   const activePlayer = deriveCurrentPlayer(gameTurns)
 
-  let gameBoard = initialGameBoard
+  let gameBoard = [...initialGameBoard.map(array => [...array])]
 
   for ( let turn of gameTurns ) {
     const { square, player } = turn
@@ -34,6 +35,7 @@ function App() {
   }
 
   let winner = null;
+  const hasDraw = gameTurns.length === 9;
 
   for( const combination of WINNING_COMBINATIONS ) {
     const firstSquareSymbol = gameBoard[combination[0].row][combination[0].column]
@@ -43,6 +45,10 @@ function App() {
     if ( firstSquareSymbol && firstSquareSymbol === secondSquareSymbol && firstSquareSymbol === thirdSquareSymbol ) {
       winner = firstSquareSymbol;
     }
+  }
+
+  function handleRematch() {
+    setGameTurns([])
   }
 
   function handleSelectSquare(rowIndex, colIndex) {
@@ -61,7 +67,7 @@ function App() {
           <Player initialName="Player 1" symbol="X" isActive={activePlayer === 'X'} />
           <Player initialName="Player 2" symbol="O" isActive={activePlayer === 'O'} />
         </ol>
-        {winner && <p>You Won, {winner}!</p>}
+        {(winner || hasDraw) && <GameOver winner={winner} handleRematch={handleRematch} />}
         <GameBoard
           onSelectSquare={handleSelectSquare}
           gameBoard={gameBoard}
